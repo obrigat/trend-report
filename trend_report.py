@@ -85,7 +85,9 @@ def stocktwits_trending():
             timeout=15,
         )
         r.raise_for_status()
-        return [s["symbol"] for s in r.json().get("symbols", [])]
+        syms = [s["symbol"] for s in r.json().get("symbols", [])]
+        # scarta crypto (.X) e cambi valutari; i titoli con classe (BRK.A) per Yahoo usano il trattino
+        return [s.replace(".", "-") for s in syms if not s.endswith(".X") and len(s) <= 5]
     except Exception as e:
         print(f"[stocktwits] non disponibile: {e}")
         return []
@@ -118,7 +120,8 @@ def yahoo_trending():
             timeout=15,
         )
         r.raise_for_status()
-        return [q["symbol"] for q in r.json()["finance"]["result"][0]["quotes"]]
+        syms = [q["symbol"] for q in r.json()["finance"]["result"][0]["quotes"]]
+        return [s for s in syms if "-USD" not in s and "=" not in s and not s.startswith("^")]
     except Exception as e:
         print(f"[yahoo] non disponibile: {e}")
         return []
